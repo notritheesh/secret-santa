@@ -30,6 +30,9 @@ export default async function Home() {
           admin={!!email && isAdmin(email)}
         />
       </main>
+      <p className="justify-self-end my-10 text-sm text-gray-500">
+        pls dont judge i made this overnight - your fav cr
+      </p>
     </div>
   );
 }

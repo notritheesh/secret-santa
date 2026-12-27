@@ -50,9 +50,7 @@ export default function Santa({ students, me, admin }: Props) {
     }
     setShown(res.name);
     setSpinning(false);
-    setNote(res.mailed
-      ? "We’ve also emailed you this name."
-      : "The email didn’t send, but your pick is saved. Log in any time to see it.");
+    setNote(`We’re emailing you this name too. You can also log in again to see it.`);
   }
 
   const result = shown || me?.drawn;
@@ -98,7 +96,9 @@ export default function Santa({ students, me, admin }: Props) {
       {me && me.drawn && !shown && <p>You’ve already drawn.</p>}
       {note && <p role="status">{note}</p>}
       {admin && <a className="underline" href="/admin">Admin panel</a>}
-      <button className="underline" onClick={async () => { await logout(); location.reload(); }}>Log out</button>
+      <button className="underline" disabled={busy} onClick={() => start(async () => { await logout(); })}>
+        Log out
+      </button>
     </div>
   );
 }

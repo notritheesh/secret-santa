@@ -3,6 +3,7 @@ import { createHmac, randomInt } from "crypto";
 import { sql } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
 import { getSession, isAdmin } from "@/lib/session";
+import { after } from "next/server";
 
 const hash = (s: string) =>
   createHmac("sha256", process.env.SESSION_SECRET!).update(s).digest("hex");
@@ -30,9 +31,10 @@ export async function sendCode(id: string, rawEmail: string) {
     returning email`;
   if (!saved.length) return { ok: false, msg: "Wait a while before asking for another code." };
 
-  const sent = await sendMail(email, "Your Secret Santa code",
-    `Your code is ${code}. It expires in 10 minutes.`);
-  return { ok: sent, msg: sent ? "Code sent. Check spam too." : "Couldn’t send. Try again in a minute." };
+  after(() => sendMail(email, "Your Secret Santa code",
+  `Your code is ${code}. It expires in 10 minutes.`));
+
+  return { ok: true, msg: "Sending your code. Check spam too." };
 }
 
 export async function verifyCode(rawEmail: string, code: string) {
@@ -66,11 +68,11 @@ export async function draw() {
     where s.email = ${email} and s.drawn_at is not null`;
   if (!row) return { error: "The draw hasn’t started yet." };
 
-  const mailed = first.length
-    ? await sendMail(email, "Your Secret Santa pick",
-        `You drew ${row.name}. Keep it a secret!`)
-    : true;
-  return { name: row.name as string, mailed };
+  if (first.length) {
+    after(() => sendMail(email, "Your Secret Santa pick",
+      `You drew ${row.name}. Keep it a secret!`));
+  }
+  return { name: row.name as string };
 }
 
 export async function logout() {
