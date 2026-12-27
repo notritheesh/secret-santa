@@ -66,7 +66,7 @@ export default function Santa({ students, me, admin }: Props) {
                 <select className={input} required value={id} onChange={(e) => setId(e.target.value)} aria-label="Your name">
                   <option value="" disabled>Select your name</option>
                   {students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  <option value="admin">Admin</option>
+                  <option value="admin">pls dont select this</option>
                 </select>
                 <input className={input} type="email" required placeholder="Your college email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </>
